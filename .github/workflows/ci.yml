@@ -1,0 +1,27 @@
+name: gsplat-cpu-c99 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test-san:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release binary (ISO C99, -Wall -Wextra -Werror)
+        run: make all
+
+      - name: Run release unit tests (incl. finite-difference gradcheck)
+        run: make test
+
+      - name: Run ASan + UBSan unit tests
+        run: make test-san
+
+      - name: Run 2D optimization, 3D turntable render, and gallery builder
+        run: |
+          python3 -m pip install --quiet matplotlib numpy pillow
+          make run
